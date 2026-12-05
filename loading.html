@@ -5,23 +5,54 @@
 <title>Loading</title>
 <style>
   html, body { margin:0; width:100%; height:100%; background:#000; overflow:hidden; }
-  video { width:100vw; height:100vh; object-fit:cover; }
+  video { width:100vw; height:100vh; object-fit:cover; display:none; }
+  #plain {
+    position:fixed; left:5vw; bottom:5vh;
+    color:#888; font-family:Arial,sans-serif; font-size:2vw;
+    letter-spacing:.2em; text-transform:uppercase;
+  }
 </style>
 </head>
 <body>
-<video id="v" src="loading.mp4" autoplay loop playsinline></video>
+<video id="v" loop playsinline></video>
+<div id="plain">Loading...</div>
+
 <script>
-  var v = document.getElementById("v");
-  v.volume = 1.0;
-  var p = v.play();
-  if (p && p.catch) {
-    p.catch(function () {
-      // Sound was blocked: start muted, unmute on first click
-      v.muted = true;
-      v.play();
-      document.addEventListener("click", function () { v.muted = false; }, { once: true });
-    });
+  var PREFIX = "test_bcw_ch";
+  var VIDEO  = "loading.mp4";
+  var started = false;
+
+  function startVideo() {
+    if (started) return;
+    started = true;
+    var v = document.getElementById("v");
+    v.src = VIDEO;
+    v.style.display = "block";
+    document.getElementById("plain").style.display = "none";
+    v.volume = 1.0;
+    var p = v.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        v.muted = true;
+        v.play();
+        document.addEventListener("click", function () { v.muted = false; }, { once: true });
+      });
+    }
   }
+
+  function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+    if (mapname && mapname.toLowerCase().indexOf(PREFIX) === 0) {
+      startVideo();
+    }
+  }
+
+  setTimeout(function () {
+    if (!window.__gmod) startVideo();
+  }, 3000);
+  function SetFilesTotal() {}
+  function SetFilesNeeded() {}
+  function DownloadingFile() {}
+  function SetStatusChanged() {}
 </script>
 </body>
 </html>
